@@ -1,0 +1,18 @@
+{
+  "name": "66rpg-flower-card-checkin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "橙光鲜花卡自动签到工具（支持每日卡 / 周末卡双模式）｜GitHub Actions + Playwright + QQ 邮箱掉线提醒",
+  "license": "MIT",
+  "scripts": {
+    "export-session": "node src/export-session.mjs",
+    "checkin": "node src/checkin.mjs",
+    "test-mail": "node src/notifier.mjs --test"
+  },
+  "dependencies": {
+    "libsodium-wrappers": "^0.7.15",
+    "nodemailer": "^6.10.1",
+    "playwright-core": "^1.52.0"
+  }
+}
