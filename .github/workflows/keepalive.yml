@@ -1,0 +1,46 @@
+name: 仓库保活（防止 60 天停用定时任务）
+
+on:
+  schedule:
+    # 每月 1 号 UTC 03:00 = 北京时间 11:00
+    - cron: '0 3 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check stop date
+        id: check_date
+        env:
+          STOP_AFTER_DATE: ${{ vars.STOP_AFTER_DATE }}
+        run: |
+          TODAY=$(TZ='Asia/Shanghai' date +%Y-%m-%d)
+          echo "today=$TODAY"
+          if [ -n "$STOP_AFTER_DATE" ] && [[ "$TODAY" > "$STOP_AFTER_DATE" ]]; then
+            echo "当前日期 ($TODAY) 已超过设定的自动停止日期 ($STOP_AFTER_DATE)，跳过保活。"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_date.outputs.skip != 'true'
+        uses: actions/checkout@v4
+
+      - name: Update keepalive timestamp
+        if: steps.check_date.outputs.skip != 'true'
+        run: |
+          TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S CST' > .keepalive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .keepalive
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: keep scheduled workflows active"
+            git push
+          fi
