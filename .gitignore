@@ -1,0 +1,9 @@
+node_modules/
+artifacts/
+.env
+session_b64.txt
+storage_state.json
+.export-trigger
+*.log
+.DS_Store
+Thumbs.db
